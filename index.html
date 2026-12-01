@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="screenStyle.css" media="screen">
+    <link rel="stylesheet" href="printStyle.css" media="print">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="icons/icons8-rock-music-96.png">
+    <title>Music by patsix</title>
+    <script type="module" src="js/index.js"></script>
+</head>
+<body>
+
+    <header>
+        <h1>Music by patsix</h1>
+        <div class="dropdown">
+            <button type="button" id="menuTitle">Menu</button>
+            <nav id="menuIts">
+                <a href="#welcome">Domov</a>
+                <a href="#rock">Rock</a>
+                <a href="#interpreti">Interpreti</a>
+                <a href="#albumy">Albumy</a>
+                <a href="#playlist">Playlist</a>
+                <a href="#articles">Články</a>
+                <a href="#opinions">Názory návštevníkov</a>
+                <a href="#addOpinion">Pridaj názor</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <aside class="reklama reklama-vlavo">Miesto pre reklamu</aside>
+        <aside class="reklama reklama-vpravo">Miesto pre reklamu</aside>
+        <div id="router-view"></div>
+    </main>
+
+    <footer>
+        <p class="paticka">Patrik Šilling</p>
+        <p class="paticka mail"><a href="mailto:patrik.silling@gmail.com">patrik.silling@gmail.com</a></p>
+        <p class="paticka">&copy; 2026 Všetky práva vyhradené</p>
+    </footer>
+
+    <script id="template-welcome" type="text/template">
+        <article>
+            <h2>Blog o Rocku</h2>
+            <p>
+                Tento blog je venovaný rockovej hudbe, od jej začiatkov v 50. rokoch až po moderné podžánre.
+                Nájdeš tu výber najznámejších interpretov a albumov, ktoré rock formovali, a v sekcii Články
+                aj články stiahnuté zo servera.
+            </p>
+        </article>
+    </script>
+
+    <script id="template-articles" type="text/template">
+        <h2>Články</h2>
+        {{#articles}}
+        <article>
+            <h3>{{title}}</h3>
+            <p>by {{author}}</p>
+        </article>
+        {{/articles}}
+
+        <nav class="paging">
+            {{#hasPrev}}<a href="{{{prevLink}}}">Previous</a>{{/hasPrev}}
+            <span>Strana {{pageNo}} / {{pageCount}}</span>
+            {{#hasNext}}<a href="{{{nextLink}}}">Next</a>{{/hasNext}}
+        </nav>
+
+        <footer class="menuLink"><a href="#menuTitle">Späť do menu</a></footer>
+    </script>
+
+    <script id="template-articles-error" type="text/template">
+        <article>
+            <h2>Články sa nepodarilo získať</h2>
+            <p>{{errMessage}}</p>
+        </article>
+        <footer class="menuLink"><a href="#menuTitle">Späť do menu</a></footer>
+    </script>
+
+    <script id="template-opinions" type="text/template">
+        <section id="zobrazene-nazory">
+            <h2>Názory návštevníkov</h2>
+            {{#opinions}}
+            <section class="opinion">
+                <h4>{{name}} <i>({{createdDate}})</i></h4>
+                {{#hasImage}}
+                <img class="opinion-img" src="{{imageUrl}}" alt="Obrázok od {{name}}">
+                {{/hasImage}}
+                <p>{{comment}}</p>
+                <ul>
+                    <li>E-mail: {{email}}</li>
+                    <li>Obľúbený podžáner: {{genreLabel}}</li>
+                    {{#hasKeywords}}<li>Kľúčové slová: {{keywords}}</li>{{/hasKeywords}}
+                    <li>{{newsletterMessage}}</li>
+                </ul>
+            </section>
+            {{/opinions}}
+            {{^opinions}}
+            <p>Zatiaľ tu nie sú žiadne názory.</p>
+            {{/opinions}}
+        </section>
+        <footer class="menuLink"><a href="#menuTitle">Späť do menu</a></footer>
+    </script>
+
+    <script id="template-addOpinion" type="text/template">
+        <section id="nazory">
+            <h2>Povedz svoj názor na stránku</h2>
+            <form id="opinionForm" action="#" method="post">
+                <p>
+                    <label for="meno">Meno </label>
+                    <input type="text" id="meno" name="meno" required minlength="2" placeholder="Tvoje meno">
+                </p>
+                <p>
+                    <label for="email">E-mail </label>
+                    <input type="email" id="email" name="email" required placeholder="meno@example.com">
+                </p>
+                <p>
+                    <label for="obrazok">URL obrázka (nepovinné)</label>
+                    <input type="url" id="obrazok" name="obrazok" placeholder="https://example.com/obrazok.jpg">
+                </p>
+                <p>
+                    <label for="kluc-slova">Kľúčové slová, ktoré sa podľa teba hodia na stránku</label>
+                    <input type="text" id="kluc-slova" name="kluc-slova" list="kluc-slova-zoznam" placeholder="Napr. rock, gitara, album...">
+                    <datalist id="kluc-slova-zoznam">
+                        <option value="rock"></option>
+                        <option value="gitara"></option>
+                        <option value="metal"></option>
+                        <option value="punk"></option>
+                        <option value="album"></option>
+                        <option value="koncert"></option>
+                        <option value="legendy"></option>
+                        <option value="Slovensko"></option>
+                        <option value="vinyl"></option>
+                        <option value="spev"></option>
+                    </datalist>
+                </p>
+                <fieldset>
+                    <legend>Aký je tvoj najobľúbenejší podžáner rocku?</legend>
+                    <p>
+                        <input type="radio" id="zaner-rocknroll" name="zaner" value="rockandroll" checked>
+                        <label for="zaner-rocknroll">Rock and Roll</label>
+                    </p>
+                    <p>
+                        <input type="radio" id="zaner-klasik" name="zaner" value="klasicky">
+                        <label for="zaner-klasik">Klasický rock</label>
+                    </p>
+                    <p>
+                        <input type="radio" id="zaner-metal" name="zaner" value="metal">
+                        <label for="zaner-metal">Metal</label>
+                    </p>
+                    <p>
+                        <input type="radio" id="zaner-heavymetal" name="zaner" value="heavymetal">
+                        <label for="zaner-heavymetal">Heavy Metal</label>
+                    </p>
+                    <p>
+                        <input type="radio" id="zaner-glammetal" name="zaner" value="glammetal">
+                        <label for="zaner-glammetal">Glam Metal</label>
+                    </p>
+                </fieldset>
+                <p>
+                    <input type="checkbox" id="odber" name="odber" value="ano">
+                    <label for="odber">Chcem dostávať novinky o novom obsahu blogu</label>
+                </p>
+                <p>
+                    <label for="nazor">Tvoj názor </label>
+                    <textarea id="nazor" name="nazor" rows="6" required minlength="10" placeholder="Čo sa ti na blogu páči a čo by sa dalo zlepšiť?"></textarea>
+                </p>
+                <p>
+                    <button type="submit">Odoslať</button>
+                    <button type="reset">Vymazať</button>
+                </p>
+            </form>
+        </section>
+        <footer class="menuLink"><a href="#menuTitle">Späť do menu</a></footer>
+    </script>
+
+    <script id="template-rock" type="text/template">
+        <article>
+            <h2>Čo je Rock?</h2>
+            <p>
+                Rock je hudobný žáner, ktorý vznikol v 50. rokoch 20. storočia v Spojených štátoch. Jeho základ tvorí elektrická gitara, 
+                basgitara a bicie, často doplnené spevom a klávesmi. Rock sa vyznačuje výrazným rytmom, energiou a priamočiarymi textami, 
+                ktoré sa dotýkajú lásky, slobody, vzbury či každodenného života. Vyvinul sa z rhythm and blues, country a gospelu.
+            </p>
+            <p>
+                Postupom času sa rock rozvetvil do mnohých podžánrov, ako sú hard rock, punk, heavy metal, alternatívny rock 
+                či progresívny rock. Medzi najvýznamnejšie kapely patria The Beatles, Led Zeppelin, Black Sabbath, Queen alebo AC/DC, 
+                ktoré ovplyvnili celé generácie hudobníkov. Black Sabbath pritom stoja na začiatku heavy metalu, ktorý sa z hard rocku 
+                vyvinul práve na začiatku 70. rokov. Rock nie je len hudba, ale aj životný štýl a kultúra, ktorá formovala módu, 
+                postoje a spôsob, akým mladí ľudia vyjadrujú svoje názory.
+            </p>
+            <section>
+                <div class="zoznamy">
+                    <div class="zoznamy-text">
+                        <h3>Najznámejšie podžánre Rocku</h3>
+                        <ol>
+                            <li>Rock and Roll</li>
+                            <li>Blues Rock</li>
+                            <li>Folk Rock</li>
+                            <li>Progresívny Rock</li>
+                            <li>Heavy Metal</li>
+                            <li>Punk Rock</li>
+                            <li>Grunge</li>
+                            <li>Alternatívny Rock</li>
+                            <li>Indie Rock</li>
+                        </ol>
+
+                        <h3>Typické nástroje v Rocku</h3>
+                        <ul>
+                            <li>Elektrická gitara</li>
+                            <li>Basgitara</li>
+                            <li>Bicie</li>
+                            <li>Klávesy</li>
+                            <li>Spev</li>
+                        </ul>
+                    </div>
+                    <div class="obrazky">
+                        <img src="fig/ruka-300.jpg" srcset="fig/ruka-300.jpg 300w, fig/ruka-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Rockova ruka">
+                        <img src="fig/evolucia-300.jpg" srcset="fig/evolucia-300.jpg 300w, fig/evolucia-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Evolucia">
+                        <img src="fig/too_much_music-300.jpg" srcset="fig/too_much_music-300.jpg 300w, fig/too_much_music-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Ruky ukazujuce rock">
+                    </div>
+                </div>
+            </section>
+            <div class="tabulka-obal">
+                <table>
+                    <caption>Vývoj Rocku po desaťročiach</caption>
+                    <thead>
+                        <tr>
+                            <th>Obdobie</th>
+                            <th>Podžáner</th>
+                            <th>Typický predstaviteľ</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td rowspan="2">50. roky</td>
+                            <td>Rock and Roll</td>
+                            <td>Elvis Presley</td>
+                        </tr>
+                        <tr>
+                            <td>Rockabilly</td>
+                            <td>Chuck Berry</td>
+                        </tr>
+                        <tr>
+                            <td>60. roky</td>
+                            <td>Blues Rock</td>
+                            <td>The Rolling Stones</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="6">70. roky</td>
+                            <td>Hard Rock</td>
+                            <td>Led Zeppelin</td>
+                        </tr>
+                        <tr>
+                            <td>Heavy Metal</td>
+                            <td>Black Sabbath</td>
+                        </tr>
+                        <tr>
+                            <td>Shock Rock</td>
+                            <td>Alice Cooper</td>
+                        </tr>
+                        <tr>
+                            <td>Progresívny Rock</td>
+                            <td>Pink Floyd</td>
+                        </tr>
+                        <tr>
+                            <td>Hard Rock</td>
+                            <td>Kiss</td>
+                        </tr>
+                        <tr>
+                            <td>Rock and Roll</td>
+                            <td>AC/DC</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2">70. až 80. roky</td>
+                            <td>Blues Rock</td>
+                            <td>Aerosmith</td>
+                        </tr>
+                        <tr>
+                            <td>Arénový Rock</td>
+                            <td>Queen</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2">80. roky</td>
+                            <td>Sleaze Rock</td>
+                            <td>Guns N' Roses</td>
+                        </tr>
+                        <tr>
+                            <td>Glam Metal</td>
+                            <td>Bon Jovi</td>
+                        </tr>
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <td colspan="3">Tabuľka je orientačná, veľa žánrov vznikalo súbežne.</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </article>
+    </script>
+
+    <script id="template-interpreti" type="text/template">
+        <article>
+            <h2>Známi rockoví interpreti</h2>
+            <div class="zoznamy">
+                <div class="zoznamy-text">
+                    <h3>Zahraničná scéna</h3>
+                    <p>
+                        Rocková hudba by nebola taká, aká je, nebyť kapiel a spevákov, ktorí ju formovali po celom svete. 
+                        Elvis Presley položil základy rock and rollu a The Rolling Stones ho posunuli k tvrdšiemu, bluesovému zvuku. 
+                        Pink Floyd rozšírili hranice rocku o progresívne a experimentálne skladby, Led Zeppelin a AC/DC definovali 
+                        tvrdý zvuk hard rocku a Black Sabbath sa stali zakladateľmi heavy metalu. Alice Cooper a Kiss do rocku priniesli 
+                        divadelnosť a okázalé show, Queen zase nezabudnuteľné hymny. Aerosmith, Bon Jovi a Guns N' Roses potom ovládli 
+                        pódiá v 70., 80. a 90. rokoch a ich skladby poznajú ľudia dodnes.
+                    </p>
+                    <div class="tabulka-obal">
+                        <table>
+                            <caption>Zahraniční interpreti</caption>
+                            <thead>
+                                <tr>
+                                    <th>Interpret</th>
+                                    <th>Najznámejšie skladby</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Elvis Presley</td>
+                                    <td>Jailhouse Rock, Hound Dog</td>
+                                </tr>
+                                <tr>
+                                    <td>The Rolling Stones</td>
+                                    <td>Paint It Black, Gimme Shelter</td>
+                                </tr>
+                                <tr>
+                                    <td>Pink Floyd</td>
+                                    <td>Another Brick in the Wall, Comfortably Numb</td>
+                                </tr>
+                                <tr>
+                                    <td>Led Zeppelin</td>
+                                    <td>Stairway to Heaven, Kashmir</td>
+                                </tr>
+                                <tr>
+                                    <td>Black Sabbath</td>
+                                    <td>Paranoid, Iron Man</td>
+                                </tr>
+                                <tr>
+                                    <td>Alice Cooper</td>
+                                    <td>Poison, Spark in the Dark</td>
+                                </tr>
+                                <tr>
+                                    <td>Aerosmith</td>
+                                    <td>Dream On, I Don't Want to Miss a Thing</td>
+                                </tr>
+                                <tr>
+                                    <td>Queen</td>
+                                    <td>Bohemian Rhapsody, We Will Rock You</td>
+                                </tr>
+                                <tr>
+                                    <td>AC/DC</td>
+                                    <td>Thunderstruck, Highway to Hell</td>
+                                </tr>
+                                <tr>
+                                    <td>Kiss</td>
+                                    <td>I Was Made for Lovin' You, Rock and Roll All Nite</td>
+                                </tr>
+                                <tr>
+                                    <td>Bon Jovi</td>
+                                    <td>Livin' on a Prayer, It's My Life</td>
+                                </tr>
+                                <tr>
+                                    <td>Guns N' Roses</td>
+                                    <td>Sweet Child o' Mine, Paradise City</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h3>Slovenská scéna</h3>
+                    <p>
+                        Rock si našiel svoje pevné miesto aj na Slovensku. Vznikli tu kapely, ktoré si získali verné publikum a ich piesne 
+                        poznajú generácie poslucháčov. K najznámejším patrí Elán, ktorý patrí medzi najpopulárnejšie slovenské skupiny, 
+                        Tublatanka s tvrdším hard rockovým zvukom a Team s melodickým rockom. Metalinda zase zastupuje tvrdšiu, metalovú 
+                        stranu slovenskej scény. V 90. rokoch zarezonovali Horkýže Slíže, ktoré priniesli punkovejší a moderný nádych, 
+                        a novšiu generáciu reprezentujú Helenine oči. Svoje miesto na scéne má aj Iné Kafe a mnohé ďalšie skupiny, 
+                        ktoré pravidelne vystupujú na domácich festivaloch.
+                    </p>
+                    <div class="tabulka-obal">
+                        <table>
+                            <caption>Slovenskí interpreti</caption>
+                            <thead>
+                                <tr>
+                                    <th>Interpret</th>
+                                    <th>Najznámejšie skladby</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Elán</td>
+                                    <td>Smrtka na Pražskom Orloji, Kaskadér</td>
+                                </tr>
+                                <tr>
+                                    <td>Tublatanka</td>
+                                    <td>Dnes, Matka, Dotyk Rúžom na Pohár</td>
+                                </tr>
+                                <tr>
+                                    <td>Team</td>
+                                    <td>Držím Ti Miesto, Prievan v Peňaženke</td>
+                                </tr>
+                                <tr>
+                                    <td>Metalinda</td>
+                                    <td>Slnko Nevychádzaj, Ján Amos Džínový, Kovový Kráľ</td>
+                                </tr>
+                                <tr>
+                                    <td>Heľenine Oči</td>
+                                    <td>Obchádzka, Naka, Langoš</td>
+                                </tr>
+                                <tr>
+                                    <td>Horkýže Slíže</td>
+                                    <td>Silný Refrén, Mám v P... na Lehátku</td>
+                                </tr>
+                                <tr>
+                                    <td>Iné Kafe</td>
+                                    <td>Ráno, Spomienky na Budúcnosť, Ružová Záhrada</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="obrazky">
+                    <img src="fig/Slash-300.jpg" srcset="fig/Slash-300.jpg 300w, fig/Slash-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Slash">
+                    <img src="fig/Freddy_Mercury-300.jpg" srcset="fig/Freddy_Mercury-300.jpg 300w, fig/Freddy_Mercury-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Freddy Mercury">
+                    <img src="fig/Elvis_Presley-300.jpg" srcset="fig/Elvis_Presley-300.jpg 300w, fig/Elvis_Presley-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Elvis Presley">
+                    <img src="fig/Black_Sabbath-300.jpg" srcset="fig/Black_Sabbath-300.jpg 300w, fig/Black_Sabbath-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Black Sabbath">
+                    <img src="fig/Elan-300.jpg" srcset="fig/Elan-300.jpg 300w, fig/Elan-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Elan">
+                    <img src="fig/Tublatanka-300.jpg" srcset="fig/Tublatanka-300.jpg 300w, fig/Tublatanka-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Tublatanka">
+                    <img src="fig/Ine_Kafe-300.jpg" srcset="fig/Ine_Kafe-300.jpg 300w, fig/Ine_Kafe-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Ine Kafe">
+                
+                </div>
+            </div>
+        </article>
+    </script>
+
+    <script id="template-albumy" type="text/template">
+        <article>
+            <h2>Známe Rockové Albumy</h2>
+            <div class="zoznamy">
+                <div class="zoznamy-text">
+                    <h3>Zahraničná scéna</h3>
+                    <p>
+                        Rock sa nikdy nerobil len pre jednotlivé skladby. V 60. a 70. rokoch začali kapely pripravovať celé albumy ako 
+                        uzavreté diela, kde piesne spolu súviseli hudobne aj tematicky. Niektoré z nich sa stali legendami: albumy ako 
+                        <em>The Dark Side of the Moon</em> od Pink Floyd, <em>Led Zeppelin IV</em> alebo <em>Back in Black</em> od AC/DC 
+                        sa predali v státisícoch až miliónoch kópií a ovplyvnili celé generácie poslucháčov aj hudobníkov. Na tejto stránke 
+                        nájdeš prehľad najznámejších rockových albumov, ich interpretov a rok vydania.
+                    </p>
+                    <div class="tabulka-obal">
+                        <table>
+                            <caption>Zahraniční interpreti</caption>
+                            <thead>
+                                <tr>
+                                    <th>Interpret</th>
+                                    <th>Album</th>
+                                    <th>Rok</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Elvis Presley</td>
+                                    <td>Elvis Presley</td>
+                                    <td>1956</td>
+                                </tr>
+                                <tr>
+                                    <td>Black Sabbath</td>
+                                    <td>Paranoid</td>
+                                    <td>1970</td>
+                                </tr>
+                                <tr>
+                                    <td>Led Zeppelin</td>
+                                    <td>Led Zeppelin IV</td>
+                                    <td>1971</td>
+                                </tr>
+                                <tr>
+                                    <td>Pink Floyd</td>
+                                    <td>The Dark Side of the Moon</td>
+                                    <td>1973</td>
+                                </tr>
+                                <tr>
+                                    <td>Alice Cooper</td>
+                                    <td>Billion Dollar Babies</td>
+                                    <td>1973</td>
+                                </tr>
+                                <tr>
+                                    <td>AC/DC</td>
+                                    <td>Back in Black</td>
+                                    <td>1980</td>
+                                </tr>
+                                <tr>
+                                    <td>Bon Jovi</td>
+                                    <td>Slippery When Wet</td>
+                                    <td>1986</td>
+                                </tr>
+                                <tr>
+                                    <td>Guns N' Roses</td>
+                                    <td>Appetite for Destruction</td>
+                                    <td>1987</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <h3>Slovenská scéna</h3>
+                    <p>
+                        Aj slovenský rock má svoje albumy, ktoré sa stali klasikou. Kapely ako Elán, Tublatanka a Team 
+                        vydávali v 80. rokoch platne, ktoré sa predávali v desiatkach tisíc kópií a ich piesne poznajú generácie 
+                        poslucháčov dodnes. Tvrdšiu stranu slovenskej scény zastupuje Metalinda, zatiaľ čo Horkýže Slíže a Helenine oči 
+                        priniesli do rocku modernejší a drsnejší zvuk.
+                    </p>
+                    <div class="tabulka-obal">
+                        <table>
+                            <caption>Slovenskí interpreti</caption>
+                            <thead>
+                                <tr>
+                                    <th>Interpret</th>
+                                    <th>Album</th>
+                                    <th>Rok</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Elán</td>
+                                    <td>Nie sme zlí</td>
+                                    <td>1982</td>
+                                </tr>
+                                <tr>
+                                    <td>Tublatanka</td>
+                                    <td>Skúsme to cez vesmír</td>
+                                    <td>1987</td>
+                                </tr>
+                                <tr>
+                                    <td>Team</td>
+                                    <td>Team 1</td>
+                                    <td>1988</td>
+                                </tr>
+                                <tr>
+                                    <td>Metalinda</td>
+                                    <td>Metalinda</td>
+                                    <td>1990</td>
+                                </tr>
+                                <tr>
+                                    <td>Iné Kafe</td>
+                                    <td>Je tu niekto?</td>
+                                    <td>2000</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="obrazky">
+                    <img src="fig/Paranoid-300.jpg" srcset="fig/Paranoid-300.jpg 300w, fig/Paranoid-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Paradnoid">
+                    <img src="fig/Appetite_for_destruction-300.jpg" srcset="fig/Appetite_for_destruction-300.jpg 300w, fig/Appetite_for_destruction-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Appetite for Destruction">
+                    <img src="fig/Back_in_Black-300.jpg" srcset="fig/Back_in_Black-300.jpg 300w, fig/Back_in_Black-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Back in Black">
+                    <img src="fig/Trash-300.jpg" srcset="fig/Trash-300.jpg 300w, fig/Trash-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Trash">
+                    <img src="fig/Nie_sme_zli-300.jpg" srcset="fig/Nie_sme_zli-300.jpg 300w, fig/Nie_sme_zli-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Nie sme zli">
+                    <img src="fig/Skusme_to_cez_vesmir-300.jpg" srcset="fig/Skusme_to_cez_vesmir-300.jpg 300w, fig/Skusme_to_cez_vesmir-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Skusme to cez vesmir">
+                    <img src="fig/Team1-300.jpg" srcset="fig/Team1-300.jpg 300w, fig/Team1-600.jpg 600w" sizes="(min-width: 501px) 250px, 90vw" alt="Team1">
+                </div>
+            </div>
+        </article>
+    </script>
+
+    <script id="template-playlist" type="text/template">
+        <article>
+            <h2>Playlisty</h2>
+            <p>
+                Dva playlisty so skladbami, ktoré formovali rock. Prvý mapuje zahraničnú scénu,
+                druhý tú slovenskú. Pustiť si ich môžeš priamo tu alebo otvoriť v aplikácii Spotify.
+            </p>
+
+            <section class="playlist">
+                <h3>Zahraničné pesničky, ktoré zmenili rock</h3>
+                <iframe
+                    src="https://open.spotify.com/embed/playlist/7kXjNarE40wmE6ifikhcFR?utm_source=generator"
+                    title="Spotify playlist: zahraničná rocková scéna"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"></iframe>
+                <p class="odkaz-playlist">
+                    <a href="https://open.spotify.com/playlist/7kXjNarE40wmE6ifikhcFR" target="_blank">Otvoriť Spotify</a>
+                </p>
+            </section>
+
+            <section class="playlist">
+                <h3>Slovenské pesničky, ktoré zmenili slovenský rock</h3>
+                <iframe
+                    src="https://open.spotify.com/embed/playlist/0XjSx8HC8geEKZhoYE1OZn?utm_source=generator"
+                    title="Spotify playlist: slovenská rocková scéna"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"></iframe>
+                <p class="odkaz-playlist">
+                    <a href="https://open.spotify.com/playlist/0XjSx8HC8geEKZhoYE1OZn" target="_blank">Otvoriť Spotify</a>
+                </p>
+            </section>
+            <section class="playlist">
+                <h3>Playlist, ktorý ma zaujal</h3>
+                <iframe
+                    src="https://open.spotify.com/embed/playlist/3WdzaarK08mNFFcgCHOntD?utm_source=generator"
+                    title="Spotify playlist: playlist, ktorý ma zaujal"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"></iframe>
+                <p class="odkaz-playlist">
+                    <a href="https://open.spotify.com/playlist/3WdzaarK08mNFFcgCHOntD?si=990c1b964c0e45fc" target="_blank">Otvoriť Spotify</a>
+                </p>
+            </section>
+
+            
+            <div>
+                <p>
+                    Hudbu najčastejšie počúvame v aute, keď šoférujeme. Ak ťa okrem rocku zaujímajú aj autá,
+                    pozri si web môjho kolegu, kde o nich píše.
+                </p>
+                <p class="odkaz-playlist">
+                    <a href="https://deresko.github.io/koleso.---motoristick-blog/index.html" target="_blank">Webová stránka</a>
+                </p>
+            </div>
+
+
+        </article>
+    </script>
+
+</body>
+</html>
