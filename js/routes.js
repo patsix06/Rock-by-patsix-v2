@@ -1,5 +1,6 @@
 import Mustache from "./mustache.js";
 import processOpnFrmData from "./addOpinion.js";
+import initGuitar from "./guitar.js";
 
 const STORAGE_KEY = "rockBlogOpinions";
 const ARTICLES_PER_PAGE = 20;
@@ -10,7 +11,6 @@ const GENRES = {
     klasicky: "Klasický rock",
     metal: "Metal",
     heavymetal: "Heavy Metal",
-    hevaymetal: "Heavy Metal",
     glammetal: "Glam Metal"
 };
 
@@ -94,6 +94,14 @@ export default [
     staticRoute("interpreti"),
     staticRoute("albumy"),
     staticRoute("playlist"),
+    {
+        hash: "gitara",
+        target: "router-view",
+        getTemplate: targetElm => {
+            render(targetElm, "template-gitara", {});
+            initGuitar("guitar", "guitarChords", "guitarInfo");
+        }
+    },
     {
         hash: "articles",
         target: "router-view",
