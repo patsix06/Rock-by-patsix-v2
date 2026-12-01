@@ -448,7 +448,6 @@ img:hover {
   background-color: #fff0f0;
 }
 
-/* ===== Zobrazené názory ===== */
 #zobrazene-nazory {
     width: 100%;
     max-width: 600px;
@@ -460,7 +459,7 @@ img:hover {
     margin-bottom: 1rem;
     border: 1px solid #888;
     border-radius: 6px;
-    overflow-wrap: anywhere;   /* dlhé URL a slová nepretečú mimo displeja */
+    overflow-wrap: anywhere;
 }
 
 .opinion h4 {
@@ -488,7 +487,7 @@ img:hover {
   border: 0;
   border-radius: 0.75rem;
 }
-/* ===== Stránkovanie článkov (úloha 5) ===== */
+
 .paging {
   display: flex;
   align-items: center;
@@ -518,7 +517,6 @@ img:hover {
   color: var(--cervena);
 }
 
-/* ===== Dropdown menu (DropdownMenuControl) ===== */
 .dropdown {
   position: relative;
   text-align: center;
