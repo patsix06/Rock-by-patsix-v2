@@ -544,3 +544,91 @@ img:hover {
 #menuIts a {
   display: block;
 }
+
+.guitar {
+  overflow-x: auto;
+  padding: 0.5rem;
+  background: #2b1a10;
+  border: 2px solid var(--cervena-tmava);
+  border-radius: 6px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gt-row {
+  display: flex;
+  min-width: 34rem;
+}
+
+.gt-row > * {
+  flex: 1;
+  text-align: center;
+}
+
+.gt-row > :first-child {
+  flex: 0 0 3rem;
+}
+
+.gt-head {
+  font-size: 0.8rem;
+  color: #a98f78;
+}
+
+.gt-head .mark {
+  color: #fff;
+  font-weight: 600;
+}
+
+.gt-cell {
+  position: relative;
+  height: 2.4rem;
+  cursor: pointer;
+  border-right: 2px solid #8a7a6a;
+}
+
+.gt-cell:first-child {
+  border-right: 6px solid #d8cdb8;
+}
+
+.gt-cell::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - var(--w) / 2);
+  height: var(--w);
+  background: linear-gradient(#e8e8e8, #8a8a8a);
+}
+
+.gt-cell:hover {
+  background: rgba(230, 57, 70, 0.18);
+}
+
+.gt-cell.hit::before {
+  background: var(--cervena);
+  box-shadow: 0 0 10px var(--cervena);
+}
+
+.gt-cell.on::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin: -0.6rem 0 0 -0.6rem;
+  border-radius: 50%;
+  background: var(--cervena);
+  border: 2px solid #fff;
+}
+
+.guitar-info {
+  min-height: 1.7rem;
+  margin-top: 0.75rem;
+  text-align: center;
+  color: var(--cervena);
+}
+
+.guitar-chords {
+  text-align: center;
+}
