@@ -48,7 +48,7 @@ header {
 
 h1 {
   text-align: center;
-  font-family: "Oswald", sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   font-size: 3.5rem;
   text-transform: uppercase;
   letter-spacing: 0.375rem;
@@ -67,7 +67,7 @@ nav a, .odkaz-playlist a, button {
   padding: 0.5rem 1.25rem;
   color: var(--text);
   text-decoration: none;
-  font-family: "Oswald", sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.125rem;
   border: 2px solid var(--cervena);
@@ -92,7 +92,7 @@ nav a:hover, .odkaz-playlist a:hover, button:hover {
 }
 
 h2 {
-  font-family: "Oswald", sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   font-size: 2rem;
   text-transform: uppercase;
   color: #fff;
@@ -102,7 +102,7 @@ h2 {
 }
 
 h3 {
-  font-family: "Oswald", sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   font-size: 1.4rem;
   color: var(--cervena);
   margin: 1.875rem 0 0.625rem;
@@ -184,7 +184,7 @@ table {
 }
 
 caption {
-  font-family: "Oswald", sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   font-size: 1.3rem;
   letter-spacing: 0.0625rem;
   color: var(--cervena);
@@ -201,7 +201,7 @@ th, td {
 thead th {
   background-color: var(--cervena);
   color: #fff;
-  font-family: "Oswald", sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   letter-spacing: 0.0625rem;
 }
 
@@ -448,6 +448,7 @@ img:hover {
   background-color: #fff0f0;
 }
 
+/* ===== Zobrazené názory ===== */
 #zobrazene-nazory {
     width: 100%;
     max-width: 600px;
@@ -459,7 +460,7 @@ img:hover {
     margin-bottom: 1rem;
     border: 1px solid #888;
     border-radius: 6px;
-    overflow-wrap: anywhere;
+    overflow-wrap: anywhere;   /* dlhé URL a slová nepretečú mimo displeja */
 }
 
 .opinion h4 {
@@ -487,7 +488,7 @@ img:hover {
   border: 0;
   border-radius: 0.75rem;
 }
-
+/* ===== Stránkovanie článkov (úloha 5) ===== */
 .paging {
   display: flex;
   align-items: center;
@@ -501,7 +502,7 @@ img:hover {
   padding: 0.5rem 1.25rem;
   color: var(--text);
   text-decoration: none;
-  font-family: "Oswald", sans-serif;
+  font-family: "Inter", Arial, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.125rem;
   border: 2px solid var(--cervena);
@@ -517,6 +518,7 @@ img:hover {
   color: var(--cervena);
 }
 
+/* ===== Dropdown menu (DropdownMenuControl) ===== */
 .dropdown {
   position: relative;
   text-align: center;
